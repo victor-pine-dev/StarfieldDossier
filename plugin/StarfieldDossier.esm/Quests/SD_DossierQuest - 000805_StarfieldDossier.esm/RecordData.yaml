@@ -15,6 +15,78 @@ VirtualMachineAdapter:
       Name: SD_Msg_Settings
       Object: 000804:StarfieldDossier.esm
     - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Term_Constellation
+      Object: 000806:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Term_UC
+      Object: 000807:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Term_Ryujin
+      Object: 000808:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Term_Freestar
+      Object: 000809:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Term_NASA
+      Object: 00080A:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Active
+      Object: 000820:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Inactive
+      Object: 000821:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Member
+      Object: 000822:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Allied
+      Object: 000823:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Outsider
+      Object: 000824:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Calm
+      Object: 000825:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Angry
+      Object: 000826:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Neutral
+      Object: 000827:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Friend
+      Object: 000828:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Affection
+      Object: 000829:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Commit
+      Object: 00082A:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_On
+      Object: 00082B:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Off
+      Object: 00082C:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Assigned
+      Object: 00082D:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Constellation
+      Object: 00082E:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_UC
+      Object: 00082F:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Ryujin
+      Object: 000830:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_Freestar
+      Object: 000831:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: SD_Tok_NASA
+      Object: 000832:StarfieldDossier.esm
+    - MutagenObjectType: ScriptObjectProperty
       Name: Credits001
       Object: 00000F:Starfield.esm
     - MutagenObjectType: ScriptObjectProperty

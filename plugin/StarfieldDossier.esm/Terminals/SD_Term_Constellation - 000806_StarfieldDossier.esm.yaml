@@ -1,0 +1,13 @@
+FormKey: 000806:StarfieldDossier.esm
+EditorID: SD_Term_Constellation
+FormVersion: 582
+Menu: 000810:StarfieldDossier.esm
+Background: Constellation
+Name:
+  TargetLanguage: English
+  Value: Personal Dossier
+Model:
+  File: Marker\MarkerX.nif
+  LightLayer: 1
+PNAM: 0xCC4C3300
+FNAM: 0x0000

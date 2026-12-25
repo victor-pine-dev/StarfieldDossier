@@ -19,4 +19,7 @@ MenuButtons:
     Value: Toggle Live Companion Affinity Alerts (On / Off)
 - Text:
     TargetLanguage: English
+    Value: Switch to Full-Screen Terminal OS Mode
+- Text:
+    TargetLanguage: English
     Value: Back

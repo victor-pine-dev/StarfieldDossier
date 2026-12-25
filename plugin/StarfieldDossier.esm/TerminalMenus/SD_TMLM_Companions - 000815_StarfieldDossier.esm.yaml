@@ -1,0 +1,36 @@
+FormKey: 000815:StarfieldDossier.esm
+EditorID: SD_TMLM_Companions
+FormVersion: 582
+Name:
+  TargetLanguage: English
+  Value: COMPANION AFFINITY & STATUS
+ShowBodyText: Document
+Style: Windows
+BodyTexts:
+- Text:
+    TargetLanguage: English
+    Value: |-
+      ============================================================
+        COMPANION AFFINITY  |  LIVE ALERTS: <Token.Name=AlertsState>
+      ============================================================
+      Milestones: Friend <Token.Name=Thresh1>  |  Affection <Token.Name=Thresh2>  |  Commit <Token.Name=Thresh3>
+
+        Sarah Morgan
+          Affinity: <Token.Name=CompAff0>   |   Stage: <Token.Name=CompStage0>   |   Mood: <Token.Name=CompMood0>
+
+        Sam Coe
+          Affinity: <Token.Name=CompAff1>   |   Stage: <Token.Name=CompStage1>   |   Mood: <Token.Name=CompMood1>
+
+        Barrett
+          Affinity: <Token.Name=CompAff2>   |   Stage: <Token.Name=CompStage2>   |   Mood: <Token.Name=CompMood2>
+
+        Andreja
+          Affinity: <Token.Name=CompAff3>   |   Stage: <Token.Name=CompStage3>   |   Mood: <Token.Name=CompMood3>
+  UseTemplatedText: False
+MenuItems:
+- Text:
+    TargetLanguage: English
+    Value: Return to Dossier Desktop
+  ID: 1
+  Target:
+    MutagenObjectType: TerminalMenuItemReturnToPrevious

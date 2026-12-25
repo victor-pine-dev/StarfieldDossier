@@ -1,0 +1,13 @@
+FormKey: 00080A:StarfieldDossier.esm
+EditorID: SD_Term_NASA
+FormVersion: 582
+Menu: 000810:StarfieldDossier.esm
+Background: NASA
+Name:
+  TargetLanguage: English
+  Value: Personal Dossier
+Model:
+  File: Marker\MarkerX.nif
+  LightLayer: 1
+PNAM: 0xCC4C3300
+FNAM: 0x0000

@@ -78,10 +78,45 @@ Group PermanentEffectLists
     Perk[] Property MagStarshipPerks Auto Const
 EndGroup
 
+Group TerminalUI
+    Form Property SD_Term_Constellation Auto Const
+    Form Property SD_Term_UC Auto Const
+    Form Property SD_Term_Ryujin Auto Const
+    Form Property SD_Term_Freestar Auto Const
+    Form Property SD_Term_NASA Auto Const
+EndGroup
+
+Group StatusTokens
+    Message Property SD_Tok_Active Auto Const
+    Message Property SD_Tok_Inactive Auto Const
+    Message Property SD_Tok_Member Auto Const
+    Message Property SD_Tok_Allied Auto Const
+    Message Property SD_Tok_Outsider Auto Const
+    Message Property SD_Tok_Calm Auto Const
+    Message Property SD_Tok_Angry Auto Const
+    Message Property SD_Tok_Neutral Auto Const
+    Message Property SD_Tok_Friend Auto Const
+    Message Property SD_Tok_Affection Auto Const
+    Message Property SD_Tok_Commit Auto Const
+    Message Property SD_Tok_On Auto Const
+    Message Property SD_Tok_Off Auto Const
+    Message Property SD_Tok_Assigned Auto Const
+    Message Property SD_Tok_Constellation Auto Const
+    Message Property SD_Tok_UC Auto Const
+    Message Property SD_Tok_Ryujin Auto Const
+    Message Property SD_Tok_Freestar Auto Const
+    Message Property SD_Tok_NASA Auto Const
+EndGroup
+
 Bool bSlateGranted = false
 Bool bShowFullMagChecklist = false
 Bool bAffinityAlertsDisabled = false
 Float[] LastCompAffinity
+
+Int ThemeIndex = 0
+Bool bUseClassicPopup = false
+ObjectReference HiddenTerminalRef
+Int HiddenTerminalTheme = -1
 
 ; ============================================================================
 ; Init, Save Reload & Live Affinity Event Hook
@@ -138,6 +173,9 @@ Function RegisterHooks()
     EndIf
     If AndrejaRef != None
         RegisterForRemoteEvent(AndrejaRef, "OnAffinityEvent")
+    EndIf
+    If HiddenTerminalRef != None
+        RegisterForRemoteEvent(HiddenTerminalRef, "OnTerminalMenuItemRun")
     EndIf
 EndFunction
 
@@ -255,12 +293,21 @@ String Function GetNextMilestoneText(Float afAff)
 EndFunction
 
 ; ============================================================================
-; Main Menu & Settings
+; Main Menu: Full-Screen Terminal OS (Default) & Classic Popup Fallback
 ; ============================================================================
 
 Function OpenDossierMenu(Actor akPlayer)
     EnsureInitialized()
-    If akPlayer == None || SD_Msg_MainMenu == None
+    If akPlayer == None
+        Return
+    EndIf
+
+    If !bUseClassicPopup && GetTerminalFormByTheme(ThemeIndex) != None
+        OpenTerminalOS(akPlayer)
+        Return
+    EndIf
+
+    If SD_Msg_MainMenu == None
         Return
     EndIf
 
@@ -286,10 +333,419 @@ Function OpenDossierMenu(Actor akPlayer)
             ShowCareerSnapshotReport(akPlayer)
         ElseIf choice == 6
             OpenSettingsMenu()
+            If !bUseClassicPopup
+                keepOpen = false
+            EndIf
         Else
             keepOpen = false
         EndIf
     EndWhile
+EndFunction
+
+Form Function GetTerminalFormByTheme(Int aiTheme)
+    If aiTheme == 1 && SD_Term_UC != None
+        Return SD_Term_UC
+    ElseIf aiTheme == 2 && SD_Term_Ryujin != None
+        Return SD_Term_Ryujin
+    ElseIf aiTheme == 3 && SD_Term_Freestar != None
+        Return SD_Term_Freestar
+    ElseIf aiTheme == 4 && SD_Term_NASA != None
+        Return SD_Term_NASA
+    EndIf
+    Return SD_Term_Constellation
+EndFunction
+
+Message Function GetThemeNameToken(Int aiTheme)
+    If aiTheme == 1 && SD_Tok_UC != None
+        Return SD_Tok_UC
+    ElseIf aiTheme == 2 && SD_Tok_Ryujin != None
+        Return SD_Tok_Ryujin
+    ElseIf aiTheme == 3 && SD_Tok_Freestar != None
+        Return SD_Tok_Freestar
+    ElseIf aiTheme == 4 && SD_Tok_NASA != None
+        Return SD_Tok_NASA
+    EndIf
+    Return SD_Tok_Constellation
+EndFunction
+
+Function OpenTerminalOS(Actor akPlayer)
+    Form termForm = GetTerminalFormByTheme(ThemeIndex)
+    If termForm == None
+        Return
+    EndIf
+
+    If HiddenTerminalRef != None && HiddenTerminalTheme != ThemeIndex
+        UnregisterForRemoteEvent(HiddenTerminalRef, "OnTerminalMenuItemRun")
+        HiddenTerminalRef.DisableNoWait(false)
+        HiddenTerminalRef.Delete()
+        HiddenTerminalRef = None
+    EndIf
+
+    If HiddenTerminalRef == None
+        HiddenTerminalRef = akPlayer.PlaceAtMe(termForm, 1, true, false, false)
+        HiddenTerminalTheme = ThemeIndex
+        If HiddenTerminalRef != None
+            HiddenTerminalRef.SetScale(0.01)
+        EndIf
+    EndIf
+
+    If HiddenTerminalRef == None
+        Debug.Notification("Could not open Dossier Terminal; falling back to classic view.")
+        bUseClassicPopup = true
+        OpenDossierMenu(akPlayer)
+        Return
+    EndIf
+
+    HiddenTerminalRef.MoveTo(akPlayer, 0.0, 0.0, -3.0, false)
+    RegisterForRemoteEvent(HiddenTerminalRef, "OnTerminalMenuItemRun")
+    PopulateTerminalTokens(HiddenTerminalRef, akPlayer)
+    HiddenTerminalRef.Activate(akPlayer, false)
+EndFunction
+
+Event ObjectReference.OnTerminalMenuItemRun(ObjectReference akSender, int auiMenuItemID, TerminalMenu akTerminalBase, ObjectReference akTerminalRef)
+    If akSender != HiddenTerminalRef && akTerminalRef != HiddenTerminalRef
+        Return
+    EndIf
+
+    ObjectReference tRef = akTerminalRef
+    If tRef == None
+        tRef = HiddenTerminalRef
+    EndIf
+
+    If auiMenuItemID == 101
+        bAffinityAlertsDisabled = !bAffinityAlertsDisabled
+        If bAffinityAlertsDisabled
+            If tRef != None && SD_Tok_Off != None
+                tRef.AddTextReplacementData("AlertsState", SD_Tok_Off)
+            EndIf
+            Debug.Notification("Dossier Affinity Alerts: OFF.")
+        Else
+            If tRef != None && SD_Tok_On != None
+                tRef.AddTextReplacementData("AlertsState", SD_Tok_On)
+            EndIf
+            Debug.Notification("Dossier Affinity Alerts: ON.")
+        EndIf
+    ElseIf auiMenuItemID >= 201 && auiMenuItemID <= 205
+        ThemeIndex = auiMenuItemID - 201
+        Message thTok = GetThemeNameToken(ThemeIndex)
+        If tRef != None && thTok != None
+            tRef.AddTextReplacementData("ThemeName", thTok)
+        EndIf
+        Debug.Notification("OS Theme updated! Reopen Personal Dossier Slate to view the new color theme.")
+    ElseIf auiMenuItemID == 301
+        bUseClassicPopup = true
+        Debug.Notification("Switched to Classic MessageBox Mode. Reopen the slate (switch back in Settings anytime).")
+    EndIf
+EndEvent
+
+Function PopulateTerminalTokens(ObjectReference t, Actor p)
+    If t == None || p == None
+        Return
+    EndIf
+
+    ; Header / Settings
+    Message thTok = GetThemeNameToken(ThemeIndex)
+    If thTok != None
+        t.AddTextReplacementData("ThemeName", thTok)
+    EndIf
+    If bAffinityAlertsDisabled && SD_Tok_Off != None
+        t.AddTextReplacementData("AlertsState", SD_Tok_Off)
+    ElseIf SD_Tok_On != None
+        t.AddTextReplacementData("AlertsState", SD_Tok_On)
+    EndIf
+
+    Int credits = 0
+    If Credits001 != None
+        credits = p.GetItemCount(Credits001)
+    EndIf
+    Int ng = 0
+    If AV_UnityCount != None
+        ng = p.GetValue(AV_UnityCount) as Int
+    EndIf
+    Int totalMags = Game.QueryStat("Magazines Found")
+
+    t.AddTextReplacementValue("Level", p.GetLevel())
+    t.AddTextReplacementValue("NGPlus", ng)
+    t.AddTextReplacementValue("Credits", credits)
+    t.AddTextReplacementValue("TotalMags", totalMags)
+
+    ; Core Stats
+    If AV_Health != None
+        t.AddTextReplacementValue("Health", p.GetValue(AV_Health) as Int)
+        t.AddTextReplacementValue("HealthBase", p.GetBaseValue(AV_Health) as Int)
+    EndIf
+    If AV_Oxygen != None
+        t.AddTextReplacementValue("Oxygen", p.GetValue(AV_Oxygen) as Int)
+        t.AddTextReplacementValue("OxygenBase", p.GetBaseValue(AV_Oxygen) as Int)
+    EndIf
+    If AV_CarryWeight != None
+        t.AddTextReplacementValue("CarryUsed", p.GetWeightInContainer() as Int)
+        t.AddTextReplacementValue("CarryMax", p.GetValue(AV_CarryWeight) as Int)
+        t.AddTextReplacementValue("CarryBase", p.GetBaseValue(AV_CarryWeight) as Int)
+    EndIf
+    If AV_SpeedMult != None
+        t.AddTextReplacementValue("SpeedPct", p.GetValue(AV_SpeedMult) as Int)
+    EndIf
+    If AV_DamageResist != None
+        t.AddTextReplacementValue("ResPhys", p.GetValue(AV_DamageResist) as Int)
+    EndIf
+    If AV_EnergyResist != None
+        t.AddTextReplacementValue("ResEng", p.GetValue(AV_EnergyResist) as Int)
+    EndIf
+    If AV_EMResist != None
+        t.AddTextReplacementValue("ResEM", p.GetValue(AV_EMResist) as Int)
+    EndIf
+    If AV_EnvThermal != None
+        t.AddTextReplacementValue("EnvTherm", p.GetValue(AV_EnvThermal) as Int)
+    EndIf
+    If AV_EnvCorrosive != None
+        t.AddTextReplacementValue("EnvCorr", p.GetValue(AV_EnvCorrosive) as Int)
+    EndIf
+    If AV_EnvAirborne != None
+        t.AddTextReplacementValue("EnvAir", p.GetValue(AV_EnvAirborne) as Int)
+    EndIf
+    If AV_EnvRadiation != None
+        t.AddTextReplacementValue("EnvRad", p.GetValue(AV_EnvRadiation) as Int)
+    EndIf
+    If AV_PersuasionMult != None
+        t.AddTextReplacementValue("PersuasionPct", (p.GetValue(AV_PersuasionMult) * 100.0) as Int)
+    EndIf
+    If AV_XPBonusMult != None
+        t.AddTextReplacementValue("XPPct", (p.GetValue(AV_XPBonusMult) * 100.0) as Int)
+    EndIf
+    If AV_SneakAttackMult != None
+        t.AddTextReplacementValue("SneakPct", (p.GetValue(AV_SneakAttackMult) * 100.0) as Int)
+    EndIf
+    If AV_OxygenUseMult != None
+        t.AddTextReplacementValue("O2DrainPct", (p.GetValue(AV_OxygenUseMult) * 100.0) as Int)
+    EndIf
+
+    ; Multi-Issue Magazines
+    t.AddTextReplacementValue("MagEnhance", AppendMultiMagLine(p, MagEnhancePerks, "", 5, ""))
+    t.AddTextReplacementValue("MagNeon", AppendMultiMagLine(p, MagNeonPerks, "", 5, ""))
+    t.AddTextReplacementValue("MagAtlantis", AppendMultiMagLine(p, MagNewAtlantisPerks, "", 5, ""))
+    t.AddTextReplacementValue("MagNasa", AppendMultiMagLine(p, MagNasaPerks, "", 10, ""))
+    t.AddTextReplacementValue("MagStarship", AppendMultiMagLine(p, MagStarshipPerks, "", 10, ""))
+
+    ; 17 Character Traits
+    If TraitPerks != None
+        Int ti = 0
+        While ti < TraitPerks.Length
+            If TraitPerks[ti] != None && p.HasPerk(TraitPerks[ti])
+                If SD_Tok_Active != None
+                    t.AddTextReplacementData("Trait" + ti, SD_Tok_Active)
+                EndIf
+            ElseIf SD_Tok_Inactive != None
+                t.AddTextReplacementData("Trait" + ti, SD_Tok_Inactive)
+            EndIf
+            ti += 1
+        EndWhile
+    EndIf
+
+    ; 16 Single-FormID Skill Magazine Series
+    If SingleMagPerks != None
+        Int mi = 0
+        While mi < SingleMagPerks.Length
+            If SingleMagPerks[mi] != None && p.HasPerk(SingleMagPerks[mi])
+                If SD_Tok_Active != None
+                    t.AddTextReplacementData("SMag" + mi, SD_Tok_Active)
+                EndIf
+            ElseIf SD_Tok_Inactive != None
+                t.AddTextReplacementData("SMag" + mi, SD_Tok_Inactive)
+            EndIf
+            mi += 1
+        EndWhile
+    EndIf
+
+    ; Factions & Bounties
+    SetFactionStatusToken(t, p, "Fac0", FAC_Constellation, None)
+    SetFactionStatusToken(t, p, "Fac1", None, PERK_UC)
+    SetFactionStatusToken(t, p, "Fac2", FAC_PlayerVanguard, PERK_UCVanguard)
+    SetFactionStatusToken(t, p, "Fac3", FAC_UCSysDef, PERK_UCSysDef)
+    SetFactionStatusToken(t, p, "Fac4", FAC_Freestar, PERK_Freestar)
+    SetFactionStatusToken(t, p, "Fac5", FAC_FreestarRangers, None)
+    SetFactionStatusToken(t, p, "Fac6", None, PERK_CrimsonFleet)
+    SetFactionStatusToken(t, p, "Fac7", FAC_Ryujin, PERK_Ryujin)
+    SetFactionStatusToken(t, p, "Fac8", FAC_Varuun, None)
+    SetFactionStatusToken(t, p, "Fac9", None, PERK_Starborn)
+
+    If CRIME_UC != None
+        t.AddTextReplacementValue("BountyUC", CRIME_UC.GetCrimeGold())
+    EndIf
+    If CRIME_Freestar != None
+        t.AddTextReplacementValue("BountyFS", CRIME_Freestar.GetCrimeGold())
+    EndIf
+    If CRIME_CrimsonFleet != None
+        t.AddTextReplacementValue("BountyCF", CRIME_CrimsonFleet.GetCrimeGold())
+    EndIf
+
+    ; Companions
+    Int t1 = 100
+    Int t2 = 500
+    Int t3 = 1000
+    If GLOB_AffinityFriendship != None
+        t1 = GLOB_AffinityFriendship.GetValue() as Int
+    EndIf
+    If GLOB_AffinityAffection != None
+        t2 = GLOB_AffinityAffection.GetValue() as Int
+    EndIf
+    If GLOB_AffinityCommitment != None
+        t3 = GLOB_AffinityCommitment.GetValue() as Int
+    EndIf
+    t.AddTextReplacementValue("Thresh1", t1)
+    t.AddTextReplacementValue("Thresh2", t2)
+    t.AddTextReplacementValue("Thresh3", t3)
+
+    Int ci = 0
+    While ci < 4
+        Actor comp = GetCompanionByIndex(ci)
+        Int aff = 0
+        Int lvl = 0
+        Int ang = 0
+        If comp != None
+            If AV_COM_Affinity != None
+                aff = comp.GetValue(AV_COM_Affinity) as Int
+            EndIf
+            If AV_COM_AffinityLevel != None
+                lvl = comp.GetValue(AV_COM_AffinityLevel) as Int
+            EndIf
+            If AV_COM_AngerLevel != None
+                ang = comp.GetValue(AV_COM_AngerLevel) as Int
+            EndIf
+        EndIf
+        t.AddTextReplacementValue("CompAff" + ci, aff)
+
+        Message stageTok = SD_Tok_Neutral
+        If lvl == 1
+            stageTok = SD_Tok_Friend
+        ElseIf lvl == 2
+            stageTok = SD_Tok_Affection
+        ElseIf lvl >= 3
+            stageTok = SD_Tok_Commit
+        EndIf
+        If stageTok != None
+            t.AddTextReplacementData("CompStage" + ci, stageTok)
+        EndIf
+
+        If ang > 0 && SD_Tok_Angry != None
+            t.AddTextReplacementData("CompMood" + ci, SD_Tok_Angry)
+        ElseIf SD_Tok_Calm != None
+            t.AddTextReplacementData("CompMood" + ci, SD_Tok_Calm)
+        EndIf
+        ci += 1
+    EndWhile
+
+    ; Ship & Crew
+    SpaceshipReference[] owned = Game.GetPlayerOwnedShips()
+    Int fleetCount = 0
+    If owned != None
+        fleetCount = owned.Length
+    EndIf
+    t.AddTextReplacementValue("FleetCount", fleetCount)
+
+    SpaceshipReference home = Game.GetPlayerHomeSpaceShip()
+    Bool bSarahCrew = false
+    Bool bSamCrew = false
+    Bool bBarrettCrew = false
+    Bool bAndrejaCrew = false
+    Int crewOther = 0
+    Int crewCount = 0
+    Int crewSlots = 0
+
+    If home != None
+        If AV_Health != None
+            t.AddTextReplacementValue("ShipHull", home.GetValue(AV_Health) as Int)
+            t.AddTextReplacementValue("ShipHullBase", home.GetBaseValue(AV_Health) as Int)
+        EndIf
+        If AV_ShieldMaxHealth != None
+            t.AddTextReplacementValue("ShipShield", home.GetValue(AV_ShieldMaxHealth) as Int)
+        EndIf
+        If AV_ShipReactorPower != None
+            t.AddTextReplacementValue("ShipReactor", home.GetValue(AV_ShipReactorPower) as Int)
+        EndIf
+        If AV_ShipGravMaxDist != None
+            t.AddTextReplacementValue("ShipGrav", home.GetValue(AV_ShipGravMaxDist) as Int)
+        EndIf
+        t.AddTextReplacementValue("ShipCargoUsed", home.GetWeightInContainer() as Int)
+        t.AddTextReplacementValue("ShipCargoMax", home.GetShipMaxCargoWeight() as Int)
+
+        If AV_ShipCrewSlots != None
+            crewSlots = home.GetValue(AV_ShipCrewSlots) as Int
+        EndIf
+        Actor[] crew = home.GetAllCrewMembers()
+        If crew != None
+            crewCount = crew.Length
+            Int k = 0
+            While k < crew.Length
+                Actor m = crew[k]
+                Int mIdx = GetCompanionIndex(m)
+                If mIdx == 0
+                    bSarahCrew = true
+                ElseIf mIdx == 1
+                    bSamCrew = true
+                ElseIf mIdx == 2
+                    bBarrettCrew = true
+                ElseIf mIdx == 3
+                    bAndrejaCrew = true
+                ElseIf m != None
+                    crewOther += 1
+                EndIf
+                k += 1
+            EndWhile
+        EndIf
+    Else
+        t.AddTextReplacementValue("ShipHull", 0)
+        t.AddTextReplacementValue("ShipHullBase", 0)
+        t.AddTextReplacementValue("ShipShield", 0)
+        t.AddTextReplacementValue("ShipReactor", 0)
+        t.AddTextReplacementValue("ShipGrav", 0)
+        t.AddTextReplacementValue("ShipCargoUsed", 0)
+        t.AddTextReplacementValue("ShipCargoMax", 0)
+    EndIf
+
+    t.AddTextReplacementValue("ShipCrewCount", crewCount)
+    t.AddTextReplacementValue("ShipCrewSlots", crewSlots)
+    t.AddTextReplacementValue("CrewOtherCount", crewOther)
+    SetBoolToken(t, "CrewSarah", bSarahCrew, SD_Tok_Assigned, SD_Tok_Inactive)
+    SetBoolToken(t, "CrewSam", bSamCrew, SD_Tok_Assigned, SD_Tok_Inactive)
+    SetBoolToken(t, "CrewBarrett", bBarrettCrew, SD_Tok_Assigned, SD_Tok_Inactive)
+    SetBoolToken(t, "CrewAndreja", bAndrejaCrew, SD_Tok_Assigned, SD_Tok_Inactive)
+
+    ; Career Stats
+    t.AddTextReplacementValue("StatSystems", Game.QueryStat("Systems Visited"))
+    t.AddTextReplacementValue("StatPlanets", Game.QueryStat("Planets Landed On"))
+    t.AddTextReplacementValue("StatSideQuests", Game.QueryStat("Side Quests Completed"))
+    t.AddTextReplacementValue("StatActivities", Game.QueryStat("Activities Completed"))
+    t.AddTextReplacementValue("StatLocks", Game.QueryStat("Locks Picked"))
+    t.AddTextReplacementValue("StatWeapons", Game.QueryStat("Weapons Improved"))
+    t.AddTextReplacementValue("StatPeople", Game.QueryStat("People Killed"))
+    t.AddTextReplacementValue("StatCreatures", Game.QueryStat("Creatures Killed"))
+    t.AddTextReplacementValue("StatInorg", Game.QueryStat("Inorganic Resources Gathered"))
+    t.AddTextReplacementValue("StatOrg", Game.QueryStat("Organic Resources Gathered"))
+EndFunction
+
+Function SetFactionStatusToken(ObjectReference t, Actor p, String asToken, Faction akFac, Perk akPerk)
+    Int rank = -1
+    If akFac != None
+        rank = p.GetFactionRank(akFac)
+    EndIf
+    Bool hasPerk = (akPerk != None && p.HasPerk(akPerk))
+
+    If rank >= 0 && SD_Tok_Member != None
+        t.AddTextReplacementData(asToken, SD_Tok_Member)
+    ElseIf hasPerk && SD_Tok_Allied != None
+        t.AddTextReplacementData(asToken, SD_Tok_Allied)
+    ElseIf SD_Tok_Outsider != None
+        t.AddTextReplacementData(asToken, SD_Tok_Outsider)
+    EndIf
+EndFunction
+
+Function SetBoolToken(ObjectReference t, String asToken, Bool abFlag, Message akTrueTok, Message akFalseTok)
+    If abFlag && akTrueTok != None
+        t.AddTextReplacementData(asToken, akTrueTok)
+    ElseIf akFalseTok != None
+        t.AddTextReplacementData(asToken, akFalseTok)
+    EndIf
 EndFunction
 
 Function OpenSettingsMenu()
@@ -313,6 +769,10 @@ Function OpenSettingsMenu()
             Else
                 Debug.Notification("Dossier Affinity Alerts: ON.")
             EndIf
+        ElseIf c == 2
+            bUseClassicPopup = false
+            Debug.Notification("Switched to Full-Screen Terminal OS Mode. Reopen Personal Dossier Slate.")
+            Return
         Else
             Return
         EndIf
