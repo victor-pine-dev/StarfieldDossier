@@ -10,26 +10,15 @@ BodyTexts:
 - Text:
     TargetLanguage: English
     Value: |-
-      ============================================================
-        FACTION STANDING & BOUNTIES
-      ============================================================
-
-      MAJOR FACTIONS
-        Constellation       : <Token.Name=Fac0>
-        United Colonies     : <Token.Name=Fac1>   |  Bounty: <Token.Name=BountyUC> cr
-        UC Vanguard         : <Token.Name=Fac2>
-        UC SysDef           : <Token.Name=Fac3>
-        Freestar Collective : <Token.Name=Fac4>   |  Bounty: <Token.Name=BountyFS> cr
-        Freestar Rangers    : <Token.Name=Fac5>
-        Crimson Fleet       : <Token.Name=Fac6>   |  Bounty: <Token.Name=BountyCF> cr
-        Ryujin Industries   : <Token.Name=Fac7>
-        House Va'ruun       : <Token.Name=Fac8>
-        Starborn            : <Token.Name=Fac9>
+      [ MAJOR FACTIONS ]
+      - Constellation: <Token.Name=Fac0>
+      - United Colonies: <Token.Name=Fac1>  |  Bounty: <Token.Name=BountyUC> cr
+      - UC Vanguard: <Token.Name=Fac2>
+      - UC SysDef: <Token.Name=Fac3>
+      - Freestar Collective: <Token.Name=Fac4>  |  Bounty: <Token.Name=BountyFS> cr
+      - Freestar Rangers: <Token.Name=Fac5>
+      - Crimson Fleet: <Token.Name=Fac6>  |  Bounty: <Token.Name=BountyCF> cr
+      - Ryujin Industries: <Token.Name=Fac7>
+      - House Va'ruun: <Token.Name=Fac8>
+      - Starborn: <Token.Name=Fac9>
   UseTemplatedText: False
-MenuItems:
-- Text:
-    TargetLanguage: English
-    Value: Return to Dossier Desktop
-  ID: 1
-  Target:
-    MutagenObjectType: TerminalMenuItemReturnToPrevious

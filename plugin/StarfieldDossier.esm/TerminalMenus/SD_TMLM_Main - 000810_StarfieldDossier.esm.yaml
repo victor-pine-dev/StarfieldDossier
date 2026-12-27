@@ -10,20 +10,15 @@ BodyTexts:
 - Text:
     TargetLanguage: English
     Value: |-
-      ============================================================
-        STARFIELD PERSONAL DOSSIER  |  THEME: <Token.Name=ThemeName>
-      ============================================================
-      Level: <Token.Name=Level>   |   NG+: <Token.Name=NGPlus>   |   Credits: <Token.Name=Credits> cr
-      Magazines Found: <Token.Name=TotalMags>   |   Live Affinity Alerts: <Token.Name=AlertsState>
+      Theme: <Token.Name=ThemeName>  |  Affinity Alerts: <Token.Name=AlertsState>
+      Level <Token.Name=Level>  |  NG+ <Token.Name=NGPlus>  |  <Token.Name=Credits> cr  |  <Token.Name=TotalMags> Magazines Found
 
-      Select a module on the left to inspect live character stats,
-      permanent buffs, faction standings, companion affinity, ship
-      telemetry, career totals, or switch OS color themes.
+      Open any file on the desktop to inspect live stats, permanent buffs, factions, companions, ship telemetry, career totals, or switch OS themes.
   UseTemplatedText: False
 MenuItems:
 - Text:
     TargetLanguage: English
-    Value: Core Stats & Resistances
+    Value: Core Stats
   Flags:
   - CreatesNewWindow
   ID: 1
@@ -32,7 +27,7 @@ MenuItems:
     Submenu: 000811:StarfieldDossier.esm
 - Text:
     TargetLanguage: English
-    Value: Active Traits & Multi-Issue Magazines
+    Value: Traits & Perks
   Flags:
   - CreatesNewWindow
   ID: 2
@@ -41,7 +36,7 @@ MenuItems:
     Submenu: 000812:StarfieldDossier.esm
 - Text:
     TargetLanguage: English
-    Value: Skill Magazine Series (All 16)
+    Value: Skill Magazines
   Flags:
   - CreatesNewWindow
   ID: 3
@@ -50,7 +45,7 @@ MenuItems:
     Submenu: 000813:StarfieldDossier.esm
 - Text:
     TargetLanguage: English
-    Value: Faction Standing & Bounties
+    Value: Factions
   Flags:
   - CreatesNewWindow
   ID: 4
@@ -59,7 +54,7 @@ MenuItems:
     Submenu: 000814:StarfieldDossier.esm
 - Text:
     TargetLanguage: English
-    Value: Companion Affinity & Status
+    Value: Companions
   Flags:
   - CreatesNewWindow
   ID: 5
@@ -68,7 +63,7 @@ MenuItems:
     Submenu: 000815:StarfieldDossier.esm
 - Text:
     TargetLanguage: English
-    Value: Ship & Crew Telemetry
+    Value: Ship & Crew
   Flags:
   - CreatesNewWindow
   ID: 6
@@ -77,7 +72,7 @@ MenuItems:
     Submenu: 000816:StarfieldDossier.esm
 - Text:
     TargetLanguage: English
-    Value: Career & Economy Snapshot
+    Value: Career Stats
   Flags:
   - CreatesNewWindow
   ID: 7
@@ -86,7 +81,7 @@ MenuItems:
     Submenu: 000817:StarfieldDossier.esm
 - Text:
     TargetLanguage: English
-    Value: Settings & OS Color Themes
+    Value: Settings & Theme
   Flags:
   - CreatesNewWindow
   ID: 8

@@ -10,27 +10,11 @@ BodyTexts:
 - Text:
     TargetLanguage: English
     Value: |-
-      ============================================================
-        COMPANION AFFINITY  |  LIVE ALERTS: <Token.Name=AlertsState>
-      ============================================================
-      Milestones: Friend <Token.Name=Thresh1>  |  Affection <Token.Name=Thresh2>  |  Commit <Token.Name=Thresh3>
+      Live Alerts: <Token.Name=AlertsState>  |  Milestones: Friend <Token.Name=Thresh1>, Affection <Token.Name=Thresh2>, Commit <Token.Name=Thresh3>
 
-        Sarah Morgan
-          Affinity: <Token.Name=CompAff0>   |   Stage: <Token.Name=CompStage0>   |   Mood: <Token.Name=CompMood0>
-
-        Sam Coe
-          Affinity: <Token.Name=CompAff1>   |   Stage: <Token.Name=CompStage1>   |   Mood: <Token.Name=CompMood1>
-
-        Barrett
-          Affinity: <Token.Name=CompAff2>   |   Stage: <Token.Name=CompStage2>   |   Mood: <Token.Name=CompMood2>
-
-        Andreja
-          Affinity: <Token.Name=CompAff3>   |   Stage: <Token.Name=CompStage3>   |   Mood: <Token.Name=CompMood3>
+      [ CONSTELLATION COMPANIONS ]
+      - Sarah Morgan: <Token.Name=CompAff0>  |  <Token.Name=CompStage0>  |  <Token.Name=CompMood0>
+      - Sam Coe: <Token.Name=CompAff1>  |  <Token.Name=CompStage1>  |  <Token.Name=CompMood1>
+      - Barrett: <Token.Name=CompAff2>  |  <Token.Name=CompStage2>  |  <Token.Name=CompMood2>
+      - Andreja: <Token.Name=CompAff3>  |  <Token.Name=CompStage3>  |  <Token.Name=CompMood3>
   UseTemplatedText: False
-MenuItems:
-- Text:
-    TargetLanguage: English
-    Value: Return to Dossier Desktop
-  ID: 1
-  Target:
-    MutagenObjectType: TerminalMenuItemReturnToPrevious
