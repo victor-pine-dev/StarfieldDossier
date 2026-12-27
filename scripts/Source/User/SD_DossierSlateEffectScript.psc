@@ -19,6 +19,6 @@ Event OnEffectStart(ObjectReference akTarget, Actor akCaster, MagicEffect akBase
     EndIf
 
     If SD_DossierQuest != None
-        SD_DossierQuest.OpenDossierMenu(player)
+        SD_DossierQuest.RequestOpenDossier(player)
     EndIf
 EndEvent

@@ -117,6 +117,7 @@ Int ThemeIndex = 0
 Bool bUseClassicPopup = false
 ObjectReference HiddenTerminalRef
 Int HiddenTerminalTheme = -1
+Int HiddenTerminalVersion = 0
 
 ; ============================================================================
 ; Init, Save Reload & Live Affinity Event Hook
@@ -296,6 +297,33 @@ EndFunction
 ; Main Menu: Full-Screen Terminal OS (Default) & Classic Popup Fallback
 ; ============================================================================
 
+Function RequestOpenDossier(Actor akPlayer)
+    EnsureInitialized()
+    If akPlayer == None
+        Return
+    EndIf
+
+    If bUseClassicPopup || GetTerminalFormByTheme(ThemeIndex) == None
+        OpenClassicDossierMenu(akPlayer)
+        Return
+    EndIf
+
+    If Utility.IsGameMenuPaused()
+        Debug.Notification("Personal Dossier ready - close Inventory to open! (Tip: Favorite it for 1-key instant open.)")
+    EndIf
+    StartTimer(0.1, 1)
+EndFunction
+
+Event OnTimer(Int aiTimerID)
+    If aiTimerID == 1
+        OpenTerminalOS(Game.GetPlayer())
+    ElseIf aiTimerID == 2
+        If HiddenTerminalRef != None
+            HiddenTerminalRef.DisableNoWait(false)
+        EndIf
+    EndIf
+EndEvent
+
 Function OpenDossierMenu(Actor akPlayer)
     EnsureInitialized()
     If akPlayer == None
@@ -307,7 +335,11 @@ Function OpenDossierMenu(Actor akPlayer)
         Return
     EndIf
 
-    If SD_Msg_MainMenu == None
+    OpenClassicDossierMenu(akPlayer)
+EndFunction
+
+Function OpenClassicDossierMenu(Actor akPlayer)
+    If akPlayer == None || SD_Msg_MainMenu == None
         Return
     EndIf
 
@@ -369,12 +401,17 @@ Message Function GetThemeNameToken(Int aiTheme)
 EndFunction
 
 Function OpenTerminalOS(Actor akPlayer)
-    Form termForm = GetTerminalFormByTheme(ThemeIndex)
-    If termForm == None
+    If akPlayer == None
         Return
     EndIf
 
-    If HiddenTerminalRef != None && HiddenTerminalTheme != ThemeIndex
+    Form termForm = GetTerminalFormByTheme(ThemeIndex)
+    If termForm == None
+        OpenClassicDossierMenu(akPlayer)
+        Return
+    EndIf
+
+    If HiddenTerminalRef != None && (HiddenTerminalTheme != ThemeIndex || HiddenTerminalVersion < 2)
         UnregisterForRemoteEvent(HiddenTerminalRef, "OnTerminalMenuItemRun")
         HiddenTerminalRef.DisableNoWait(false)
         HiddenTerminalRef.Delete()
@@ -384,22 +421,31 @@ Function OpenTerminalOS(Actor akPlayer)
     If HiddenTerminalRef == None
         HiddenTerminalRef = akPlayer.PlaceAtMe(termForm, 1, true, false, false)
         HiddenTerminalTheme = ThemeIndex
-        If HiddenTerminalRef != None
-            HiddenTerminalRef.SetScale(0.01)
-        EndIf
+        HiddenTerminalVersion = 2
     EndIf
 
     If HiddenTerminalRef == None
-        Debug.Notification("Could not open Dossier Terminal; falling back to classic view.")
-        bUseClassicPopup = true
-        OpenDossierMenu(akPlayer)
+        Debug.Notification("Could not open Dossier Terminal - opening Classic Dossier view.")
+        OpenClassicDossierMenu(akPlayer)
         Return
     EndIf
 
-    HiddenTerminalRef.MoveTo(akPlayer, 0.0, 0.0, -3.0, false)
+    Float yaw = akPlayer.GetAngleZ()
+    HiddenTerminalRef.MoveTo(akPlayer, -0.8 * Math.Sin(yaw), -0.8 * Math.Cos(yaw), 0.1, false)
+    HiddenTerminalRef.SetScale(0.01)
+    HiddenTerminalRef.EnableNoWait(false)
+    HiddenTerminalRef.WaitFor3DLoad()
+
     RegisterForRemoteEvent(HiddenTerminalRef, "OnTerminalMenuItemRun")
     PopulateTerminalTokens(HiddenTerminalRef, akPlayer)
-    HiddenTerminalRef.Activate(akPlayer, false)
+
+    Bool ok = HiddenTerminalRef.Activate(akPlayer, true)
+    StartTimer(0.5, 2)
+
+    If !ok
+        Debug.Notification("Terminal OS blocked here (e.g. seated/menu) - opening Classic Dossier view.")
+        OpenClassicDossierMenu(akPlayer)
+    EndIf
 EndFunction
 
 Event ObjectReference.OnTerminalMenuItemRun(ObjectReference akSender, int auiMenuItemID, TerminalMenu akTerminalBase, ObjectReference akTerminalRef)
