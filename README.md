@@ -1,3 +1,5 @@
+> **Moved:** Active development has moved to the unified monorepo: https://github.com/victor-pine-dev/StarfieldMods (`StarfieldDossier/`). This repository is archived as a historical mirror.
+
 # Starfield Dossier
 
 **Starfield Dossier** is a lightweight, zero-SFSE (**Creation Kit + Papyrus + Spriggit YAML**) standalone Starfield mod that gives you a reusable **Personal Dossier Slate** in your Aid inventory (bindable to Favorites `1-9`) to inspect everything vanilla Starfield hides.
