@@ -308,19 +308,20 @@ Function RequestOpenDossier(Actor akPlayer)
         Return
     EndIf
 
-    If Utility.IsGameMenuPaused()
-        Debug.Notification("Personal Dossier ready - close Inventory to open! (Tip: Favorite it for 1-key instant open.)")
+    If !Utility.IsGameMenuPaused()
+        OpenTerminalOS(akPlayer)
+        Return
     EndIf
-    StartTimer(0.1, 1)
+
+    Debug.Notification("Personal Dossier ready - close Inventory to open! (Tip: Favorite it for 1-key instant open.)")
+    StartTimer(0.01, 1)
 EndFunction
 
 Event OnTimer(Int aiTimerID)
     If aiTimerID == 1
         OpenTerminalOS(Game.GetPlayer())
     ElseIf aiTimerID == 2
-        If HiddenTerminalRef != None
-            HiddenTerminalRef.DisableNoWait(false)
-        EndIf
+        ; Keep cached terminal warm & 3D-loaded at 0.001 scale for instant reopen
     EndIf
 EndEvent
 
@@ -411,17 +412,22 @@ Function OpenTerminalOS(Actor akPlayer)
         Return
     EndIf
 
-    If HiddenTerminalRef != None && (HiddenTerminalTheme != ThemeIndex || HiddenTerminalVersion < 2)
+    If HiddenTerminalRef != None && (HiddenTerminalTheme != ThemeIndex || HiddenTerminalVersion < 3)
         UnregisterForRemoteEvent(HiddenTerminalRef, "OnTerminalMenuItemRun")
         HiddenTerminalRef.DisableNoWait(false)
         HiddenTerminalRef.Delete()
         HiddenTerminalRef = None
     EndIf
 
+    Bool needsWarmup = false
     If HiddenTerminalRef == None
         HiddenTerminalRef = akPlayer.PlaceAtMe(termForm, 1, true, false, false)
         HiddenTerminalTheme = ThemeIndex
-        HiddenTerminalVersion = 2
+        HiddenTerminalVersion = 3
+        needsWarmup = true
+        If HiddenTerminalRef != None
+            RegisterForRemoteEvent(HiddenTerminalRef, "OnTerminalMenuItemRun")
+        EndIf
     EndIf
 
     If HiddenTerminalRef == None
@@ -430,21 +436,23 @@ Function OpenTerminalOS(Actor akPlayer)
         Return
     EndIf
 
-    Float yaw = akPlayer.GetAngleZ()
-    HiddenTerminalRef.MoveTo(akPlayer, -0.8 * Math.Sin(yaw), -0.8 * Math.Cos(yaw), 0.1, false)
-    HiddenTerminalRef.SetScale(0.01)
-    HiddenTerminalRef.EnableNoWait(false)
-    HiddenTerminalRef.WaitFor3DLoad()
+    If needsWarmup || HiddenTerminalRef.IsDisabled() || !HiddenTerminalRef.Is3DLoaded() || HiddenTerminalRef.GetDistance(akPlayer) > 40.0
+        HiddenTerminalRef.MoveTo(akPlayer, 0.0, 0.0, -0.4, false)
+        HiddenTerminalRef.SetScale(0.001)
+        HiddenTerminalRef.EnableNoWait(false)
+        HiddenTerminalRef.WaitFor3DLoad()
+    EndIf
 
-    RegisterForRemoteEvent(HiddenTerminalRef, "OnTerminalMenuItemRun")
-    PopulateTerminalTokens(HiddenTerminalRef, akPlayer)
+    PopulateDesktopTokens(HiddenTerminalRef, akPlayer)
 
     Bool ok = HiddenTerminalRef.Activate(akPlayer, true)
-    StartTimer(0.5, 2)
 
     If !ok
         Debug.Notification("Terminal OS blocked here (e.g. seated/menu) - opening Classic Dossier view.")
         OpenClassicDossierMenu(akPlayer)
+    Else
+        Utility.WaitMenuPause(0.05)
+        PopulateSubpageTokens(HiddenTerminalRef, akPlayer)
     EndIf
 EndFunction
 
@@ -485,11 +493,16 @@ Event ObjectReference.OnTerminalMenuItemRun(ObjectReference akSender, int auiMen
 EndEvent
 
 Function PopulateTerminalTokens(ObjectReference t, Actor p)
+    PopulateDesktopTokens(t, p)
+    PopulateSubpageTokens(t, p)
+EndFunction
+
+Function PopulateDesktopTokens(ObjectReference t, Actor p)
     If t == None || p == None
         Return
     EndIf
 
-    ; Header / Settings
+    ; Header / Settings (only tokens visible on opening Desktop)
     Message thTok = GetThemeNameToken(ThemeIndex)
     If thTok != None
         t.AddTextReplacementData("ThemeName", thTok)
@@ -514,6 +527,12 @@ Function PopulateTerminalTokens(ObjectReference t, Actor p)
     t.AddTextReplacementValue("NGPlus", ng)
     t.AddTextReplacementValue("Credits", credits)
     t.AddTextReplacementValue("TotalMags", totalMags)
+EndFunction
+
+Function PopulateSubpageTokens(ObjectReference t, Actor p)
+    If t == None || p == None
+        Return
+    EndIf
 
     ; Core Stats
     If AV_Health != None
